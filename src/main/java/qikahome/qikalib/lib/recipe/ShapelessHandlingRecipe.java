@@ -240,12 +240,10 @@ public class ShapelessHandlingRecipe extends ShapelessRecipe implements IHandlin
                     (ShapelessHandlingRecipe r) -> r.ingredients,
                     ShapelessHandlingRecipe::new)
             .map(r -> (ShapelessRecipe) r, r -> (ShapelessHandlingRecipe) r);
-    private static final RecipeSerializer<ShapelessRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
-
-    /** 每个 JSON type 都使用独立的 serializer 实例（注册表不允许同一个实例挂两个 id）。 */
-    public static RecipeSerializer<ShapelessRecipe> newSerializer() {
-        return new RecipeSerializer<>(CODEC, STREAM_CODEC);
-    }
+    /** 主 id 注册的实例，getSerializer() 必须返回它，否则配方同步时找不到注册 id。 */
+    public static final RecipeSerializer<ShapelessRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
+    /** 旧 id 专用实例（注册表不允许同一个实例挂两个 id）。 */
+    public static final RecipeSerializer<ShapelessRecipe> LEGACY_SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 
     @Override
     public RecipeSerializer<ShapelessRecipe> getSerializer() {

@@ -71,11 +71,11 @@ public class QikaLib {
             .create(NeoForgeRegistries.Keys.CONDITION_CODECS, LEGACY_MODID);
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ShapelessRecipe>> SHAPELESS_HANDLING_RECIPE = RECIPE_SERIALIZERS
-            .register("shapeless_handling", ShapelessHandlingRecipe::newSerializer);
+            .register("shapeless_handling", () -> ShapelessHandlingRecipe.SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ShapedRecipe>> SHAPED_HANDLING_RECIPE = RECIPE_SERIALIZERS
-            .register("shaped_handling", ShapedHandlingRecipe::newSerializer);
+            .register("shaped_handling", () -> ShapedHandlingRecipe.SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ItemApplicationRecipe>> ITEM_APPLICATION_RECIPE = RECIPE_SERIALIZERS
-            .register("item_application", ItemApplicationRecipe.Serializer::create);
+            .register("item_application", () -> ItemApplicationRecipe.Serializer.INSTANCE);
     public static final DeferredHolder<RecipeType<?>, RecipeType<ItemApplicationRecipe>> ITEM_APPLICATION_TYPE = RECIPE_TYPES
             .register("item_application", () -> ItemApplicationRecipe.TYPE);
 
@@ -94,9 +94,9 @@ public class QikaLib {
         GameRuleCondition.register();
 
         // 旧 id：jsonmore:shapeless_consuming / jsonmore:shaped_consuming / jsonmore:item_application
-        LEGACY_RECIPE_SERIALIZERS.register("shapeless_consuming", ShapelessHandlingRecipe::newSerializer);
-        LEGACY_RECIPE_SERIALIZERS.register("shaped_consuming", ShapedHandlingRecipe::newSerializer);
-        LEGACY_RECIPE_SERIALIZERS.register("item_application", ItemApplicationRecipe.Serializer::create);
+        LEGACY_RECIPE_SERIALIZERS.register("shapeless_consuming", () -> ShapelessHandlingRecipe.LEGACY_SERIALIZER);
+        LEGACY_RECIPE_SERIALIZERS.register("shaped_consuming", () -> ShapedHandlingRecipe.LEGACY_SERIALIZER);
+        LEGACY_RECIPE_SERIALIZERS.register("item_application", () -> ItemApplicationRecipe.Serializer.LEGACY_INSTANCE);
         LEGACY_RECIPE_TYPES.register("item_application", () -> ItemApplicationRecipe.LEGACY_TYPE);
 
         registerLegacyIngredient("true", TrueIngredient.CODEC);

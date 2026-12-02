@@ -613,13 +613,12 @@ public class ItemApplicationRecipe implements Recipe<RecipeInput>, IHandlingReci
                     forceInput, forceOutput);
         }
 
+        /** 主 id 注册的实例，getSerializer() 必须返回它，否则配方同步时找不到注册 id。 */
         public static final RecipeSerializer<ItemApplicationRecipe> INSTANCE = new RecipeSerializer<>(CODEC,
                 STREAM_CODEC);
-
-        /** 每个 JSON type 都使用独立的 serializer 实例（注册表不允许同一个实例挂两个 id）。 */
-        public static RecipeSerializer<ItemApplicationRecipe> create() {
-            return new RecipeSerializer<>(CODEC, STREAM_CODEC);
-        }
+        /** 旧 id 专用实例（注册表不允许同一个实例挂两个 id）。 */
+        public static final RecipeSerializer<ItemApplicationRecipe> LEGACY_INSTANCE = new RecipeSerializer<>(CODEC,
+                STREAM_CODEC);
     }
 
     public static void register() {

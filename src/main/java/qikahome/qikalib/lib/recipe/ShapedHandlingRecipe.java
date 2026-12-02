@@ -325,12 +325,10 @@ public class ShapedHandlingRecipe extends ShapedRecipe implements IHandlingRecip
                     ItemStackTemplate.STREAM_CODEC, (ShapedHandlingRecipe r) -> r.result,
                     ShapedHandlingRecipe::new)
             .map(r -> (ShapedRecipe) r, r -> (ShapedHandlingRecipe) r);
-    private static final RecipeSerializer<ShapedRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
-
-    /** 每个 JSON type 都使用独立的 serializer 实例（注册表不允许同一个实例挂两个 id）。 */
-    public static RecipeSerializer<ShapedRecipe> newSerializer() {
-        return new RecipeSerializer<>(CODEC, STREAM_CODEC);
-    }
+    /** 主 id 注册的实例，getSerializer() 必须返回它，否则配方同步时找不到注册 id。 */
+    public static final RecipeSerializer<ShapedRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
+    /** 旧 id 专用实例（注册表不允许同一个实例挂两个 id）。 */
+    public static final RecipeSerializer<ShapedRecipe> LEGACY_SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 
     @Override
     public RecipeSerializer<ShapedRecipe> getSerializer() {
