@@ -571,7 +571,10 @@ public class ItemApplicationRecipe implements Recipe<RecipeInput>, IHandlingReci
     }
 
     public static class Serializer implements RecipeSerializer<ItemApplicationRecipe> {
+        /** 主 id 注册的实例，getSerializer() 返回它，配方同步时才能找到注册 id。 */
         public static final Serializer INSTANCE = new Serializer();
+        /** 旧 id 专用实例（注册表不允许同一个实例挂两个 id）。 */
+        public static final Serializer LEGACY_INSTANCE = new Serializer();
 
         private static final MapCodec<ItemApplicationRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 inst -> inst.group(

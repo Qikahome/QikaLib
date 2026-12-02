@@ -64,19 +64,19 @@ public class QikaLib {
             .create(NeoForgeRegistries.Keys.CONDITION_CODECS, LEGACY_MODID);
 
     public static final DeferredHolder<RecipeSerializer<?>, ShapelessHandlingRecipe.Serializer> SHAPELESS_HANDLING_RECIPE = RECIPE_SERIALIZERS
-            .register("shapeless_handling", ShapelessHandlingRecipe.Serializer::new);
+            .register("shapeless_handling", () -> ShapelessHandlingRecipe.Serializer.INSTANCE);
     public static final DeferredHolder<RecipeSerializer<?>, ShapedHandlingRecipe.Serializer> SHAPED_HANDLING_RECIPE = RECIPE_SERIALIZERS
-            .register("shaped_handling", ShapedHandlingRecipe.Serializer::new);
+            .register("shaped_handling", () -> ShapedHandlingRecipe.Serializer.INSTANCE);
     public static final DeferredHolder<RecipeSerializer<?>, ItemApplicationRecipe.Serializer> ITEM_APPLICATION_RECIPE = RECIPE_SERIALIZERS
-            .register("item_application", ItemApplicationRecipe.Serializer::new);
+            .register("item_application", () -> ItemApplicationRecipe.Serializer.INSTANCE);
 
     static {
         // 旧 id：jsonmore:shapeless_consuming / jsonmore:shaped_consuming / jsonmore:item_application
         // 注册表不允许同一个实例挂两个 id，所以旧 id 用独立的 serializer 实例。
-        // Serializer 无状态，两个实例的行为完全一致。
-        LEGACY_RECIPE_SERIALIZERS.register("shapeless_consuming", ShapelessHandlingRecipe.Serializer::new);
-        LEGACY_RECIPE_SERIALIZERS.register("shaped_consuming", ShapedHandlingRecipe.Serializer::new);
-        LEGACY_RECIPE_SERIALIZERS.register("item_application", ItemApplicationRecipe.Serializer::new);
+        // Serializer 无状态，两个实例的行为完全一致；getSerializer() 返回主 id 注册的 INSTANCE。
+        LEGACY_RECIPE_SERIALIZERS.register("shapeless_consuming", () -> ShapelessHandlingRecipe.Serializer.LEGACY_INSTANCE);
+        LEGACY_RECIPE_SERIALIZERS.register("shaped_consuming", () -> ShapedHandlingRecipe.Serializer.LEGACY_INSTANCE);
+        LEGACY_RECIPE_SERIALIZERS.register("item_application", () -> ItemApplicationRecipe.Serializer.LEGACY_INSTANCE);
 
         // 强制加载各类，让它们各自的 qikalib / jsonmore 两个 IngredientType 都进入 DeferredRegister。
         TrueIngredient.register();

@@ -228,7 +228,10 @@ public class ShapelessHandlingRecipe extends ShapelessRecipe implements IHandlin
     }
 
     public static class Serializer implements RecipeSerializer<ShapelessHandlingRecipe> {
+        /** 主 id 注册的实例，getSerializer() 返回它，配方同步时才能找到注册 id。 */
         public static final Serializer INSTANCE = new Serializer();
+        /** 旧 id 专用实例（注册表不允许同一个实例挂两个 id）。 */
+        public static final Serializer LEGACY_INSTANCE = new Serializer();
         private static final MapCodec<ShapelessHandlingRecipe> CODEC = RecipeSerializer.SHAPELESS_RECIPE
                 .codec().xmap(ShapelessHandlingRecipe::fromVanilla, a -> a);
         private static final StreamCodec<RegistryFriendlyByteBuf, ShapelessHandlingRecipe> STREAM_CODEC = StreamCodec
