@@ -226,31 +226,89 @@ public class NBTCopyIngredient extends SelfHandlingIngredient {
         if (sourceNBT == null)
             return;
 
+        // tags 过滤独立于 mode：先筛出允许的键，再按 mode 复制/合并
+        CompoundTag filtered = filterTags(sourceNBT);
+
         switch (mode) {
             case REPLACE:
-                target.setTag(sourceNBT.copy());
+                target.setTag(filtered);
                 break;
 
             case MERGE_TARGET_FIRST:
                 if (targetNBT == null) {
-                    target.setTag(sourceNBT.copy());
+                    target.setTag(filtered);
                 } else {
                     CompoundTag merged = targetNBT.copy();
-                    mergeNBT(merged, sourceNBT, false);
+                    mergeNBT(merged, filtered, false);
                     target.setTag(merged);
                 }
                 break;
 
             case MERGE_SOURCE_FIRST:
                 if (targetNBT == null) {
-                    target.setTag(sourceNBT.copy());
+                    target.setTag(filtered);
                 } else {
-                    CompoundTag merged = sourceNBT.copy();
+                    CompoundTag merged = filtered;
                     mergeNBT(merged, targetNBT, false);
                     target.setTag(merged);
                 }
                 break;
         }
+    }
+
+    /** 按 {@code tags} 过滤出一份新的 NBT；没有配置任何路径时返回整份副本。 */
+    private CompoundTag filterTags(CompoundTag source) {
+        if ((parsedPaths == null || parsedPaths.isEmpty()) && (excludedPaths == null || excludedPaths.isEmpty()))
+            return source.copy();
+        CompoundTag result = new CompoundTag();
+        filterInto(source, result, new ArrayList<>());
+        return result;
+    }
+
+    /** 递归复制命中的键；命中叶子整份保留，命中前缀则继续向下过滤。 */
+    private void filterInto(CompoundTag source, CompoundTag target, List<String> parentPath) {
+        for (String key : source.getAllKeys()) {
+            List<String> path = new ArrayList<>(parentPath);
+            path.add(key);
+
+            if (isExcluded(path))
+                continue;
+
+            Tag value = source.get(key);
+            if (value == null)
+                continue;
+
+            if (isSelectedLeaf(path)) {
+                target.put(key, value.copy());
+            } else if (isPathPrefix(path) && value instanceof CompoundTag compound) {
+                CompoundTag child = new CompoundTag();
+                filterInto(compound, child, path);
+                if (!child.isEmpty())
+                    target.put(key, child);
+            }
+        }
+    }
+
+    /** 该路径是否被某个 tags 条目精确命中（命中则整份保留）。 */
+    private boolean isSelectedLeaf(List<String> path) {
+        if (parsedPaths == null || parsedPaths.isEmpty())
+            return true;
+        for (PathSpec spec : parsedPaths) {
+            if (spec.keys.equals(path))
+                return true;
+        }
+        return false;
+    }
+
+    /** 该路径是否是某个 tags 条目的前缀（需要继续向下过滤）。 */
+    private boolean isPathPrefix(List<String> path) {
+        if (parsedPaths == null || parsedPaths.isEmpty())
+            return true;
+        for (PathSpec spec : parsedPaths) {
+            if (spec.keys.size() > path.size() && spec.keys.subList(0, path.size()).equals(path))
+                return true;
+        }
+        return false;
     }
 
     private void mergeNBT(CompoundTag target, CompoundTag source, boolean sourceWins) {

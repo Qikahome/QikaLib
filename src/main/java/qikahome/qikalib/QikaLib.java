@@ -19,11 +19,14 @@ import qikahome.qikalib.lib.ingredient.ConditionIngredient;
 import qikahome.qikalib.lib.ingredient.CountedIngredient;
 import qikahome.qikalib.lib.ingredient.ItemDisplayOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.KeepInventoryContainerIngredient;
+import qikahome.qikalib.lib.ingredient.MayHarvestIngredient;
 import qikahome.qikalib.lib.ingredient.NBTCopyIngredient;
 import qikahome.qikalib.lib.ingredient.NotIngredient;
 import qikahome.qikalib.lib.ingredient.RegexIngredient;
 import qikahome.qikalib.lib.ingredient.RemainderOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.SameItemIngredient;
+import qikahome.qikalib.lib.ingredient.SameItemSameTagsIngredient;
+import qikahome.qikalib.lib.ingredient.TierIngredient;
 import qikahome.qikalib.lib.ingredient.ToolDamagingIngredient;
 import qikahome.qikalib.lib.ingredient.TrueIngredient;
 import qikahome.qikalib.lib.recipe.ItemApplicationRecipe;
@@ -79,6 +82,10 @@ public class QikaLib implements ModInitializer {
         registerIngredient(ConditionIngredient.Serializer.INSTANCE,
                 ConditionIngredient.Serializer.LEGACY_INSTANCE);
         registerIngredient(SameItemIngredient.Serializer.INSTANCE, SameItemIngredient.Serializer.LEGACY_INSTANCE);
+        // 以下为新类型：JsonMore 时代没有对应 id，只注册主命名空间
+        CustomIngredientSerializer.register(SameItemSameTagsIngredient.Serializer.INSTANCE);
+        CustomIngredientSerializer.register(TierIngredient.Serializer.INSTANCE);
+        CustomIngredientSerializer.register(MayHarvestIngredient.Serializer.INSTANCE);
 
         // ---- 配方类型 / 条件 ----
         // 配方类型注册必须早于注册表冻结（静态初始化时机太晚）
