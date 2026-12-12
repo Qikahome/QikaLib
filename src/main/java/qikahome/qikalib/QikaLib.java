@@ -23,12 +23,15 @@ import qikahome.qikalib.lib.ingredient.ConditionIngredient;
 import qikahome.qikalib.lib.ingredient.CountedIngredient;
 import qikahome.qikalib.lib.ingredient.ItemDisplayOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.KeepInventoryContainerIngredient;
+import qikahome.qikalib.lib.ingredient.MayHarvestIngredient;
 import qikahome.qikalib.lib.ingredient.NBTCopyIngredient;
 import qikahome.qikalib.lib.ingredient.NotIngredient;
 import qikahome.qikalib.lib.ingredient.RegexIngredient;
 import qikahome.qikalib.lib.ingredient.RemainderOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.SameItemIngredient;
+import qikahome.qikalib.lib.ingredient.SameItemSameTagsIngredient;
 import qikahome.qikalib.lib.ingredient.SimpleIngredientSerializer;
+import qikahome.qikalib.lib.ingredient.TierIngredient;
 import qikahome.qikalib.lib.ingredient.ToolDamagingIngredient;
 import qikahome.qikalib.lib.ingredient.TrueIngredient;
 import qikahome.qikalib.lib.recipe.ItemApplicationRecipe;
@@ -74,6 +77,10 @@ public class QikaLib implements ModInitializer {
         registerIngredient("counted", CountedIngredient.CODEC);
         registerIngredient("condition", ConditionIngredient.CODEC);
         registerIngredient("same_item", SameItemIngredient.CODEC);
+        // 以下为新类型：JsonMore 时代没有对应 id，只注册主命名空间
+        registerNewIngredient("same_item_same_tags", SameItemSameTagsIngredient.CODEC);
+        registerNewIngredient("tier", TierIngredient.CODEC);
+        registerNewIngredient("may_harvest", MayHarvestIngredient.CODEC);
 
         // ---- 配方序列化器 ----
         registerRecipeSerializer("shaped_handling", ShapedHandlingRecipe.SERIALIZER,
@@ -109,6 +116,12 @@ public class QikaLib implements ModInitializer {
                 Identifier.fromNamespaceAndPath(MODID, name), codec));
         CustomIngredientSerializer.register(new SimpleIngredientSerializer<>(
                 Identifier.fromNamespaceAndPath(LEGACY_MODID, name), codec));
+    }
+
+    /** 只注册主 id：用于 JsonMore 时代不存在的新类型。 */
+    private static <T extends CustomIngredient> void registerNewIngredient(String name, MapCodec<T> codec) {
+        CustomIngredientSerializer.register(new SimpleIngredientSerializer<>(
+                Identifier.fromNamespaceAndPath(MODID, name), codec));
     }
 
     private static void registerRecipeSerializer(String name, RecipeSerializer<?> serializer,

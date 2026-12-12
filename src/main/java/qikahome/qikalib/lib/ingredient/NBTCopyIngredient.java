@@ -109,9 +109,7 @@ public class NBTCopyIngredient extends SelfHandlingIngredient {
         DataComponentPatch sourcePatch = source.getComponentsPatch();
 
         if (mode == Mode.REPLACE || mode == Mode.REPLACE_ALL) {
-            for (DataComponentType<?> type : new ArrayList<>(target.getComponents().keySet())) {
-                target.remove(type);
-            }
+            removeComponentsNotIn(target, sourcePatch);
         }
 
         for (var entry : sourcePatch.entrySet()) {
@@ -126,6 +124,22 @@ public class NBTCopyIngredient extends SelfHandlingIngredient {
             } else if (mode == Mode.REPLACE_ALL || mode == Mode.MERGE_SOURCE_FIRST) {
                 target.remove(type);
             }
+        }
+    }
+
+    /**
+     * REPLACE 语义：先移除目标补丁里源没有的组件，再写入源组件。
+     * 只动补丁（用户显式改过的组件），不碰物品的默认组件。
+     */
+    private static void removeComponentsNotIn(ItemStack target, DataComponentPatch source) {
+        DataComponentPatch targetPatch = target.getComponentsPatch();
+        if (targetPatch.isEmpty())
+            return;
+        for (var entry : targetPatch.entrySet()) {
+            DataComponentType<?> type = entry.getKey();
+            boolean inSource = source.entrySet().stream().anyMatch(e -> e.getKey() == type);
+            if (!inSource)
+                target.remove(type);
         }
     }
 
