@@ -21,11 +21,14 @@ import qikahome.qikalib.lib.ingredient.ConditionIngredient;
 import qikahome.qikalib.lib.ingredient.CountedIngredient;
 import qikahome.qikalib.lib.ingredient.ItemDisplayOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.KeepInventoryContainerIngredient;
+import qikahome.qikalib.lib.ingredient.MayHarvestIngredient;
 import qikahome.qikalib.lib.ingredient.NBTCopyIngredient;
 import qikahome.qikalib.lib.ingredient.NotIngredient;
 import qikahome.qikalib.lib.ingredient.RegexIngredient;
 import qikahome.qikalib.lib.ingredient.RemainderOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.SameItemIngredient;
+import qikahome.qikalib.lib.ingredient.SameItemSameTagsIngredient;
+import qikahome.qikalib.lib.ingredient.TierIngredient;
 import qikahome.qikalib.lib.ingredient.ToolDamagingIngredient;
 import qikahome.qikalib.lib.ingredient.TrueIngredient;
 import qikahome.qikalib.lib.recipe.ItemApplicationRecipe;
@@ -91,6 +94,9 @@ public class QikaLib {
         CountedIngredient.register();
         ConditionIngredient.register();
         SameItemIngredient.register();
+        SameItemSameTagsIngredient.register();
+        TierIngredient.register();
+        MayHarvestIngredient.register();
         GameRuleCondition.register();
 
         // 旧 id：jsonmore:shapeless_consuming / jsonmore:shaped_consuming / jsonmore:item_application
