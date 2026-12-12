@@ -6,6 +6,8 @@
   "ingredient.qikalib.container.contains": "装有物品的容器",
   "ingredient.qikalib.same_item.requires_same_group": "需要与其他同分组的物品相同",
   "ingredient.qikalib.same_item.group": "分组id：%s",
+  "ingredient.qikalib.same_item_same_tags.requires_same_group": "需要与其他同分组的物品完全相同（含附加数据）",
+  "ingredient.qikalib.same_item_same_tags.group": "分组id：%s",
   "ui.qikalib.no_consume": "不消耗",
   "recipe.qikalib.disabled": "条件未满足",
   "recipe.qikalib.item_application": "物品交互",

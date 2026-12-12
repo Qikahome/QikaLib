@@ -55,8 +55,13 @@ neoForge {
 }
 
 repositories {
+    clear()
     maven { url = 'https://maven.aliyun.com/repository/public' }
     mavenCentral()
+    maven {
+        // Minecraft 运行库（text2speech 等 Mojang 专属）
+        url = 'https://libraries.minecraft.net/'
+    }
     maven {
         name = 'BlameJared Maven'
         url = 'https://maven.blamejared.com'
@@ -71,9 +76,6 @@ repositories {
     }
     maven { url = 'https://neoforged.forgecdn.net/releases' }
     maven { url = 'https://neoforged.forgecdn.net/mojang-meta' }
-    maven {
-        url = 'https://maven.neoforged.net/releases'
-    }
 }
 
 dependencies {
