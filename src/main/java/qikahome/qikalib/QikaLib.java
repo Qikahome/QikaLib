@@ -24,12 +24,15 @@ import qikahome.qikalib.lib.ingredient.ConditionIngredient;
 import qikahome.qikalib.lib.ingredient.CountedIngredient;
 import qikahome.qikalib.lib.ingredient.ItemDisplayOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.KeepInventoryContainerIngredient;
+import qikahome.qikalib.lib.ingredient.MayHarvestIngredient;
 import qikahome.qikalib.lib.ingredient.NBTCopyIngredient;
 import qikahome.qikalib.lib.ingredient.NotIngredient;
 import qikahome.qikalib.lib.ingredient.RegexIngredient;
 import qikahome.qikalib.lib.ingredient.RemainderOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.SameItemIngredient;
+import qikahome.qikalib.lib.ingredient.SameItemSameTagsIngredient;
 import qikahome.qikalib.lib.ingredient.SimpleIngredientSerializer;
+import qikahome.qikalib.lib.ingredient.TierIngredient;
 import qikahome.qikalib.lib.ingredient.ToolDamagingIngredient;
 import qikahome.qikalib.lib.ingredient.TrueIngredient;
 import qikahome.qikalib.lib.recipe.ItemApplicationRecipe;
@@ -116,6 +119,10 @@ public class QikaLib implements ModInitializer {
         registerIngredient("counted", CountedIngredient.CODEC);
         registerIngredient("condition", ConditionIngredient.CODEC);
         registerIngredient("same_item", SameItemIngredient.CODEC);
+        // 以下为新类型：JsonMore 时代没有对应 id，只注册主命名空间
+        registerNewIngredient("same_item_same_tags", SameItemSameTagsIngredient.CODEC);
+        registerNewIngredient("tier", TierIngredient.CODEC);
+        registerNewIngredient("may_harvest", MayHarvestIngredient.CODEC);
 
         // item_display_override 有自定义网络 codec（只传展示列表），旧 id 需要独立 serializer 实例。
         registerIngredient("item_display_override", ItemDisplayOverrideIngredient.CODEC,
@@ -133,6 +140,11 @@ public class QikaLib implements ModInitializer {
                 new SimpleIngredientSerializer<>(id(MODID, name), codec, streamCodec));
         CustomIngredientSerializer.register(
                 new SimpleIngredientSerializer<>(id(LEGACY_MODID, name), codec, streamCodec));
+    }
+
+    /** 只注册主 id：用于 JsonMore 时代不存在的新类型。 */
+    private static <T extends CustomIngredient> void registerNewIngredient(String name, MapCodec<T> codec) {
+        CustomIngredientSerializer.register(new SimpleIngredientSerializer<>(id(MODID, name), codec));
     }
 
     private static ResourceLocation id(String namespace, String path) {

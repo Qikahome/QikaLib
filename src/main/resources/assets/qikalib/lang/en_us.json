@@ -6,6 +6,8 @@
   "ingredient.qikalib.container.contains": "Container that contains items",
   "ingredient.qikalib.same_item.requires_same_group": "Must be the same as other items in this group",
   "ingredient.qikalib.same_item.group": "Group: %s",
+  "ingredient.qikalib.same_item_same_tags.requires_same_group": "Must be the same as other items in this group (including extra data)",
+  "ingredient.qikalib.same_item_same_tags.group": "Group: %s",
   "ui.qikalib.no_consume": "Does Not Consume",
   "recipe.qikalib.disabled": "Disabled by Condition",
   "recipe.qikalib.item_application": "Item Application",
