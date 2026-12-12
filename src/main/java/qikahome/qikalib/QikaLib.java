@@ -22,11 +22,14 @@ import qikahome.qikalib.lib.ingredient.ConditionIngredient;
 import qikahome.qikalib.lib.ingredient.CountedIngredient;
 import qikahome.qikalib.lib.ingredient.ItemDisplayOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.KeepInventoryContainerIngredient;
+import qikahome.qikalib.lib.ingredient.MayHarvestIngredient;
 import qikahome.qikalib.lib.ingredient.NBTCopyIngredient;
 import qikahome.qikalib.lib.ingredient.NotIngredient;
 import qikahome.qikalib.lib.ingredient.RegexIngredient;
 import qikahome.qikalib.lib.ingredient.RemainderOverrideIngredient;
 import qikahome.qikalib.lib.ingredient.SameItemIngredient;
+import qikahome.qikalib.lib.ingredient.SameItemSameTagsIngredient;
+import qikahome.qikalib.lib.ingredient.TierIngredient;
 import qikahome.qikalib.lib.ingredient.ToolDamagingIngredient;
 import qikahome.qikalib.lib.ingredient.TrueIngredient;
 import qikahome.qikalib.lib.recipe.ItemApplicationRecipe;
@@ -98,6 +101,10 @@ public class QikaLib {
             registerIngredient("counted", CountedIngredient.Serializer.INSTANCE, CountedIngredient.Serializer::new);
             registerIngredient("condition", ConditionIngredient.Serializer.INSTANCE, ConditionIngredient.Serializer::new);
             registerIngredient("same_item", SameItemIngredient.Serializer.INSTANCE, SameItemIngredient.Serializer::new);
+            // 以下为新类型：JsonMore 时代没有对应 id，只注册主命名空间
+            registerIngredient("same_item_same_tags", SameItemSameTagsIngredient.Serializer.INSTANCE);
+            registerIngredient("tier", TierIngredient.Serializer.INSTANCE);
+            registerIngredient("may_harvest", MayHarvestIngredient.Serializer.INSTANCE);
 
             CraftingHelper.register(GameRuleCondition.Serializer.INSTANCE);
             CraftingHelper.register(GameRuleCondition.Serializer.LEGACY_INSTANCE);
@@ -118,6 +125,12 @@ public class QikaLib {
             Supplier<IIngredientSerializer<? extends Ingredient>> legacyFactory) {
         CraftingHelper.register(new ResourceLocation(MODID, name), serializer);
         CraftingHelper.register(new ResourceLocation(LEGACY_MODID, name), legacyFactory.get());
+    }
+
+    /** 只注册主 id：用于 JsonMore 时代不存在的新类型。 */
+    private static void registerIngredient(String name,
+            IIngredientSerializer<? extends Ingredient> serializer) {
+        CraftingHelper.register(new ResourceLocation(MODID, name), serializer);
     }
 
     /** 客户端入口：只在客户端注册模型 override 注入器的重载监听器。 */

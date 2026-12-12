@@ -19,13 +19,7 @@ java {
 
 repositories {
     // Mixin 注解处理器：锁死来源，禁止 Gradle 去问那些在本机 TLS 握手失败的源
-    exclusiveContent {
-        forRepositories(
-                maven { url = 'https://bmclapi2.bangbang93.com/maven' },
-                maven { url = 'https://maven.minecraftforge.net/' }
-        )
-        filter { includeGroup 'org.spongepowered' }
-    }
+    clear()
     // 国内镜像（缓解国外源过慢）
     maven { url = 'https://maven.aliyun.com/repository/public' }
     maven { url = 'https://maven.aliyun.com/repository/central' }
@@ -50,10 +44,13 @@ repositories {
         name = "Progwml6's maven"
         url = 'https://dvs1.progwml6.com/files/maven/'
     }
+    maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://media.forgecdn.net/' }
     maven { url = 'https://neoforged.forgecdn.net/releases' }
     maven { url = 'https://neoforged.forgecdn.net/mojang-meta' }
-    maven {
-        url = 'https://maven.neoforged.net/releases'
+
+    flatDir {
+        dirs 'libs'
     }
 }
 
@@ -110,8 +107,7 @@ dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     // dev 运行环境周边 mod（不进 jar）
-    // JEI 必须 >= 15.56.0.204：TConstruct 3.12.0.220 要求 [15.56.0.204,)，
-    // 版本不满足时 mod 加载会失败，报错却指向 mixin config 读不到
+    // JEI 版本必须满足 TConstruct 的依赖范围，否则 mod 加载失败、报错却指向 mixin config 读不到
     modCompileOnly "mezz.jei:jei-1.20.1-forge:15.56.0.204"
     modRuntimeOnly "mezz.jei:jei-1.20.1-forge:15.56.0.204"
     modRuntimeOnly "curse.maven:inventory-profiles-next-495267:7565992"
