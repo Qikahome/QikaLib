@@ -32,38 +32,44 @@ public class TierIngredient extends SelfHandlingIngredient {
 
     /** 物品的 tier 不低于配方要求的 tier 即通过（含相等）。 */
     protected boolean testTier(Tier testTier) {
-        return testTier != null && (testTier == tier || TierSortingRegistry.getTiersLowerThan(testTier).contains(tier));
+        if (testTier == null)
+            return false;
+        if (testTier == tier)
+            return true;
+        // 未注册进排序表的 tier 无法比较（getTiersLowerThan 会抛异常），直接判否
+        return TierSortingRegistry.isTierSorted(testTier)
+                && TierSortingRegistry.getTiersLowerThan(testTier).contains(tier);
+    }
+
+    /**
+     * 判断单个物品是否符合等级要求。
+     *
+     * <p>TCon 的 {@code ModifiableItem} 也是 {@link TieredItem}，但 {@code getTier()} 返回的是
+     * 未注册进排序表的 {@code TinkerTier.INSTANCE}，所以必须先取 TCon 的真实等级；
+     * 命中后不再走原版分支。
+     */
+    private boolean testItem(ItemStack stack) {
+        if (ModList.get().isLoaded("tconstruct")) {
+            Tier toolTier = TConstructCompat.getRealTier(stack);
+            if (toolTier != null)
+                return testTier(toolTier);
+        }
+        return stack.getItem() instanceof TieredItem tiered && testTier(tiered.getTier());
     }
 
     @Override
     public ItemStack[] getItems() {
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack stack : super.getItems()) {
-            ModList modList = ModList.get();
-            if (stack.getItem() instanceof TieredItem tiered && testTier(tiered.getTier()))
+            if (!stack.isEmpty() && testItem(stack))
                 items.add(stack);
-            else if (modList.isLoaded("tconstruct")) {
-                var toolTier = TConstructCompat.getRealTier(stack);
-                if (testTier(toolTier))
-                    items.add(stack);
-            }
         }
         return items.toArray(ItemStack[]::new);
     }
 
     @Override
     public boolean test(@Nullable ItemStack stack) {
-        if (super.test(stack)) {
-            ModList modList = ModList.get();
-            if (stack.getItem() instanceof TieredItem tiered && testTier(tiered.getTier()))
-                return true;
-            else if (modList.isLoaded("tconstruct")) {
-                var toolTier = TConstructCompat.getRealTier(stack);
-                if (testTier(toolTier))
-                    return true;
-            }
-        }
-        return false;
+        return super.test(stack) && testItem(stack);
     }
 
     @Override
