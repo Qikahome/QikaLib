@@ -313,7 +313,7 @@ public class ShapedHandlingRecipe extends ShapedRecipe implements IHandlingRecip
                     inst -> inst.group(
                             Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
                             CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
-                            ShapedRecipePattern.MAP_CODEC.fieldOf("pattern").forGetter(r -> r.pattern),
+                            ShapedRecipePattern.MAP_CODEC.forGetter(r -> r.pattern),
                             ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.result))
                             .apply(inst, ShapedHandlingRecipe::new))
             .xmap(r -> (ShapedRecipe) r, r -> (ShapedHandlingRecipe) r);
